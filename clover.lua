@@ -232,6 +232,40 @@ config.keys = {
   { key = 'u', mods = mod .. (is_windows and '' or '|SHIFT'), action = act.SpawnCommandInNewTab { args = update_cmd, cwd = home } },
 }
 
+-- Ctrl+Tab ďalší panel, Ctrl+Shift+Tab späť — dokola v poradí čítania
+-- (vľavo hore → vpravo hore → vľavo dole → vpravo dole); samotný Tab nechávame Claudovi na dopĺňanie
+local function cycle_pane(step)
+  return wezterm.action_callback(function(win)
+    local panes = win:active_tab():panes_with_info()
+    if #panes < 2 then return end
+    table.sort(panes, function(a, b)
+      if a.top ~= b.top then return a.top < b.top end
+      return a.left < b.left
+    end)
+    for i, p in ipairs(panes) do
+      if p.is_active then
+        panes[(i - 1 + step) % #panes + 1].pane:activate()
+        return
+      end
+    end
+  end)
+end
+table.insert(config.keys, { key = 'Tab', mods = 'CTRL', action = cycle_pane(1) })
+table.insert(config.keys, { key = 'Tab', mods = 'CTRL|SHIFT', action = cycle_pane(-1) })
+
+-- Cmd+1–4 (Windows Ctrl+Shift+1–4) rovno na panel: 1 vľavo hore, 2 vpravo hore, 3 vľavo dole, 4 vpravo dole
+for n, corner in ipairs { { 'Left', 'Up' }, { 'Right', 'Up' }, { 'Left', 'Down' }, { 'Right', 'Down' } } do
+  table.insert(config.keys, { key = tostring(n), mods = mod, action = wezterm.action_callback(function(win)
+    -- z aktuálneho panelu doraz do rohu (funguje pre 1, 2 aj 4 panely)
+    for _ = 1, 4 do
+      for _, dir in ipairs(corner) do
+        local p = win:active_tab():get_pane_direction(dir)
+        if p then p:activate() end
+      end
+    end
+  end) })
+end
+
 -- Písanie ako v bežnej appke (overené na Claude Code vstupe)
 local function send(k, m, str) table.insert(config.keys, { key = k, mods = m, action = act.SendString(str) }) end
 if is_windows then
@@ -284,6 +318,15 @@ for _, rep in ipairs { false, true } do
     mods = link_mod, mouse_reporting = rep, action = act.Nop })
   table.insert(config.mouse_bindings, { event = { Up = { streak = 1, button = 'Left' } },
     mods = link_mod, mouse_reporting = rep, action = act.OpenLinkAtMouseCursor })
+end
+
+-- Vodorovný swipe na trackpade nerobí nič. Terminál do strany nescrolluje a Claude
+-- by gesto chytil ako myš, takže pri ťahaní tabuľky preskakovalo inam.
+for _, b in ipairs { { WheelLeft = 1 }, { WheelRight = 1 } } do
+  for _, rep in ipairs { false, true } do
+    table.insert(config.mouse_bindings, { event = { Down = { streak = 1, button = b } },
+      mods = 'NONE', mouse_reporting = rep, action = act.Nop })
+  end
 end
 
 -- ── Kto na teba čaká ────────────────────────────────────────────────────────
