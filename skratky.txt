@@ -22,12 +22,15 @@
   PANELY
   ─────────────────────────────────────────────────────────────
   Nový Claude vpravo / dole      Cmd+D / Cmd+E       Ctrl+Shift+D / E
+  Čakajúci agenti                Cmd+J               Ctrl+Shift+J
+                                 (otvorí agenta v paneli, kde si, napr. po /clear)
   Obyčajný terminál              Cmd+Shift+N         Ctrl+Shift+N
   Zväčšiť / vrátiť panel         Cmd+Enter           Ctrl+Shift+Enter
   Presun medzi panelmi           Cmd+Alt+šípky       Ctrl+Shift+Alt+šípky
   Ďalší / predošlý panel         Ctrl+Tab / +Shift   Ctrl+Tab / +Shift
   Skok na panel 1–4              Cmd+1 až 4          Ctrl+Shift+1 až 4
   Zavrieť panel                  Cmd+W               Ctrl+Shift+W
+  Zavrieť panel myšou            Cmd+Shift+klik      Ctrl+Shift+klik
   Hľadať v texte                 Cmd+F               Ctrl+Shift+F
 
   CLAUDE
